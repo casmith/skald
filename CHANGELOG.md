@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.33.0
+
+- **Rivers on the map.** The game carves rivers and streams into every
+  world, laid out from seeds of their own, and the map left them out, so a
+  river you could sail up was drawn as dry land. They are drawn now. The
+  water's edge has also moved to where the game's own map puts it: a river
+  through a swamp shows as water, and the swamp around it stays bog. Each
+  world's map is redrawn once after the update.
+
 ## 0.32.1
 
 - **A portal's line goes where the portal goes.** Tapping a portal drew a
