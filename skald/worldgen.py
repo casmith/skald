@@ -649,13 +649,30 @@ COLOURS = {
 # land stops at 10500; the rest is the ocean the poles sit in.
 MAP_SPAN = 2048 * 12 / 2
 
+# The Ashlands sea boils. This is the game's GetAshlandsOceanGradient, which
+# decides it: below zero the water is safe; from zero a ship that is not a
+# drakkar takes damage, and a swimmer heats up, harder the higher it goes --
+# a ship's damage ramps from 1 to 30 a second over the first 1.0, which is
+# three hundred metres. The game's own map tints its sea by the same number.
+# Seed-free, like the Ashlands themselves. Note the angle is taken at the
+# offset point, unlike the biome test, which takes it at the point itself.
+ASHLANDS_MIN_DISTANCE = 12000.0
+
+
+def ashlands_ocean_gradient(wx, wy):
+    a = math.sin(math.atan2(wx, wy + ASHLANDS_Y_OFFSET) * 20.0) * 100.0
+    return (math.hypot(wx, wy + ASHLANDS_Y_OFFSET)
+            - (ASHLANDS_MIN_DISTANCE + a)) / 300.0
+
+
 # Base heights are fractions; the ground is 200 times one. Sea level is 30
 # metres, which is why 0.15 keeps turning up as "the shore".
 # Bumped whenever the drawing changes. A seed's terrain cannot change, but
 # our rendering of it can, and the cache is keyed on the seed -- so without
 # this a fix reaches nobody who already has the old picture on disk. It went
-# to 2 with the biome colours, and to 3 when the rivers were carved in.
-MODEL = 3
+# to 2 with the biome colours, to 3 when the rivers were carved in, and to 4
+# when the Ashlands sea started to boil.
+MODEL = 4
 
 HEIGHT_MULTIPLIER = 200.0
 SEA_LEVEL = 30.0
@@ -699,6 +716,11 @@ SEA_RAMP = ((0.0, (178, 214, 226)), (5.0, (150, 196, 218)),
             (20.0, (112, 164, 204)), (60.0, (78, 128, 180)),
             (200.0, (52, 92, 148)))
 COAST = (40, 70, 100)
+# The boiling sea: water is pulled towards HOT_SEA, part way where the
+# damage starts and all the way where it is at its worst, and the line
+# where it starts is drawn in SCALD, so a sailor can see where to turn back.
+HOT_SEA = (184, 84, 58)
+SCALD = (120, 34, 24)
 
 
 def _ramp(stops, v):
@@ -754,6 +776,14 @@ def topo_rows(hs, biomes, size, metres=None):
     # than as valleys.
     lx, ly, lz = -0.5, 0.5, math.sqrt(0.5)
     metres = metres or PIXEL_METRES * (2048 / size)
+    # Where a pixel is in the world, for the boiling sea. Only ever asked of
+    # water, and only of the whole map, which is all this is called with.
+    step = 2 * MAP_SPAN / size
+
+    def heat(i, j):
+        return ashlands_ocean_gradient(-MAP_SPAN + (i + 0.5) * step,
+                                       MAP_SPAN - (j + 0.5) * step)
+
     rows = bytearray()
     last = size - 1
     for j in range(size):
@@ -778,9 +808,17 @@ def topo_rows(hs, biomes, size, metres=None):
             # so it looks to all four neighbours and not just two.
             wet = a >= 0.0 and min(west, hs[up + i], east, hs[below + i]) < WATERLINE
 
+            scald = False
             if a < 0.0:
                 colour = _ramp(SEA_RAMP, -a)
                 light = 1.0 + (light - 1.0) * 0.3
+                g = heat(i, j)
+                if g >= 0.0:
+                    colour = _mix(colour, HOT_SEA, 0.45 + 0.55 * g)
+                # The edge, drawn on the safe side, one pixel wide.
+                elif (r < 0.0 and heat(min(i + 1, last), j) >= 0.0
+                      or d < 0.0 and heat(i, min(j + 1, last)) >= 0.0):
+                    scald = True
             else:
                 low, high = tints[biomes[row + i]]
                 colour = _mix(low, high, a / HIGH)
@@ -791,6 +829,8 @@ def topo_rows(hs, biomes, size, metres=None):
             # one pixel wide rather than two.
             if wet:
                 colour = COAST
+            elif scald:
+                colour = SCALD
             elif (a >= 0.0) != (r >= 0.0) or (a >= 0.0) != (d >= 0.0):
                 pass
             else:

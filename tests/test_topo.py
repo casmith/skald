@@ -247,3 +247,55 @@ def test_with_the_fog_liftable_every_point_answers(monkeypatch):
 def test_a_world_with_no_table_has_no_fog_to_keep(monkeypatch):
     _ground(monkeypatch, fog_off=False)
     assert "y" in app.ground_at("Midgard", 0.0, 0.0)
+
+
+# --- the boiling sea --------------------------------------------------------
+
+def test_the_ashlands_sea_boils_where_the_game_says():
+    """The game's own formula: the far south is boiling, the rest is not,
+    and it is the same in every world."""
+    assert w.ashlands_ocean_gradient(0.0, -10000.0) > 0.0
+    assert w.ashlands_ocean_gradient(0.0, 0.0) < 0.0
+    assert w.ashlands_ocean_gradient(0.0, 10000.0) < 0.0      # not the north
+    # Straight south the angle term is zero: the edge is 12000 m from the
+    # centre four thousand metres south, and 300 m on is the worst of it.
+    assert abs(w.ashlands_ocean_gradient(0.0, -8000.0)) < 1e-9
+    assert abs(w.ashlands_ocean_gradient(0.0, -8300.0) - 1.0) < 1e-9
+
+
+def test_boiling_water_is_drawn_hot_and_safe_water_is_not():
+    size = 64
+    rows = _rows([0.0] * (size * size), size)       # all sea, 30 m deep
+    step = 2 * w.MAP_SPAN / size
+    centre = size // 2
+
+    def at(wy):
+        return rows[int((w.MAP_SPAN - wy) / step)][centre]
+
+    cool, hot = at(0.0), at(-10000.0)
+    assert cool[2] > cool[0], "open sea is blue"
+    assert hot[0] > hot[2], "boiling sea is red"
+
+
+def test_land_in_the_ashlands_is_not_tinted_as_sea():
+    """Flat land the same everywhere draws the same in the south as in the
+    middle: only water boils."""
+    size = 64
+    rows = _rows([w.SEA_LEVEL + 10.0] * (size * size), size, "AshLands")
+    step = 2 * w.MAP_SPAN / size
+    south = rows[int((w.MAP_SPAN + 10000.0) / step)][size // 2]
+    middle = rows[int(w.MAP_SPAN / step)][size // 2]
+    assert south == middle
+
+
+def test_a_line_where_the_boiling_starts():
+    size = 256
+    rows = _rows([0.0] * (size * size), size)
+    column = [r[size // 2] for r in rows]
+    assert w.SCALD in column
+    edge = column.index(w.SCALD)
+    step = 2 * w.MAP_SPAN / size
+    wy = w.MAP_SPAN - (edge + 0.5) * step
+    # The line sits on the last safe pixel before the water turns.
+    assert w.ashlands_ocean_gradient(0.0, wy) < 0.0
+    assert w.ashlands_ocean_gradient(0.0, wy - step) >= 0.0
