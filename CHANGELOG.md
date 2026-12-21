@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.33.1
+
+- **Drakkars on the map.** The map looked for them under a name the game
+  doesn't use, so a drakkar never showed. It is found by its real prefab
+  now and drawn with the other boats. One still being built at the
+  shipyard appears once it is finished.
+
 ## 0.33.0
 
 - **Rivers on the map.** The game carves rivers and streams into every
