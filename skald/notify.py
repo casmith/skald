@@ -14,12 +14,18 @@ import json
 import urllib.parse
 import urllib.request
 
+from skald import __version__
+
 ALLOWED_HOSTS = ("discord.com", "discordapp.com", "ptb.discord.com",
                  "canary.discord.com")
 # Raids join this once raid history lands; nothing here should offer
 # a notification that nothing sends.
 KINDS = ("online", "milestone")
 TIMEOUT = 10
+# Discord sits behind Cloudflare, which refuses urllib's default
+# "Python-urllib/3.x" with a 403 (error 1010) before the webhook is even
+# looked up. Discord asks API clients to name themselves like this.
+USER_AGENT = f"DiscordBot (https://github.com/casmith/skald, {__version__})"
 
 
 def check_url(url):
@@ -47,7 +53,7 @@ def send(url, text, opener=urllib.request.urlopen):
     """Post one message. Raises on anything that is not a success."""
     body = json.dumps({"content": text[:1900]}).encode()
     request = urllib.request.Request(
-        url, data=body, headers={"Content-Type": "application/json"})
+        url, data=body, headers={"Content-Type": "application/json", "User-Agent": USER_AGENT})
     with opener(request, timeout=TIMEOUT) as response:
         code = getattr(response, "status", None) or response.getcode()
         if code >= 300:
