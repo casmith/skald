@@ -1139,12 +1139,13 @@ def world_corpses(directory, cache=None):
 
 # Boats, by what the save calls them. They are worth finding because they
 # move: a longship is wherever somebody last left it, which is not
-# necessarily where you moored it.
+# necessarily where you moored it. The drakkar is the Ashlands longship, and
+# the game calls it that: there is no "CargoShip".
 BOATS = {
     "Raft": "raft",
     "Karve": "karve",
     "VikingShip": "longship",
-    "CargoShip": "drakkar",
+    "VikingShip_Ashlands": "drakkar",
 }
 
 
