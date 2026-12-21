@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.34.0
+
+- **The Ashlands sea boils on the map.** The water around the Ashlands
+  hurts any ship that isn't a drakkar, and the map drew it as ordinary sea.
+  It is drawn hot now, from where the damage starts to where it is at its
+  worst, using the same reckoning as the game, with a dark line at the
+  last safe water so you can see where to turn back. Each world's map is
+  redrawn once after the update.
+
 ## 0.33.1
 
 - **Drakkars on the map.** The map looked for them under a name the game
