@@ -55,6 +55,24 @@ def test_the_url_is_never_shown_in_full():
 
 # --- what gets sent ----------------------------------------------------
 
+def test_a_send_names_itself_so_cloudflare_lets_it_through():
+    # urllib's default "Python-urllib/3.x" gets a 403 (error 1010) from
+    # Discord's Cloudflare front, so every webhook silently failed.
+    seen = {}
+
+    class Response:
+        status = 204
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def opener(request, timeout):
+        seen["ua"] = request.get_header("User-agent")
+        return Response()
+
+    assert notify.send(HOOK, "hello", opener=opener) == 204
+    assert seen["ua"] and not seen["ua"].startswith("Python-urllib")
+
+
 def test_the_first_tick_announces_nothing(tracker):
     """Otherwise every restart shouts the whole history at everyone."""
     h = tracker.write_events(join(T, ALFR))
