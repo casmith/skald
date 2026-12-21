@@ -30,6 +30,17 @@ def test_boats_are_read_with_their_kind(tmp_path):
     assert [round(ship["x"]), round(ship["z"])] == [4583, -2541]
 
 
+def test_a_drakkar_is_found_by_the_name_the_game_gives_it(tmp_path):
+    """The drakkar's prefab is VikingShip_Ashlands. Looking for anything
+    else finds nothing, and the drakkar never reaches the map."""
+    path = tmp_path / "e.chunk"
+    path.write_bytes(_boat("VikingShip_Ashlands", -1200.0, 8800.0, 29.8)
+                     + _boat("VikingShip", 50.0, 60.0, 30.1))
+    got = sorted(fch._boats_in(str(path), _pats()), key=lambda b: b["kind"])
+    assert [b["kind"] for b in got] == ["drakkar", "longship"]
+    assert [round(got[0]["x"]), round(got[0]["z"])] == [-1200, 8800]
+
+
 def test_something_far_above_the_sea_is_not_a_boat(tmp_path):
     """Four bytes will match by chance eventually. A boat floats, so one
     found on a mountain top or inside a cave is not one."""
