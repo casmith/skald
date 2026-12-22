@@ -165,18 +165,17 @@ MILESTONES = {
     "killedtroll": ("First troll killed", "first"),
     "killedbat": ("First bat killed", "first"),
     "killed_surtling": ("First surtling killed", "first"),
-    # Deep North, which is not finished: these four came out of the game's
-    # own asset bundles (every Character prefab's m_defeatSetGlobalKey), so
-    # they are real keys nobody can set yet. Naming them now costs nothing
-    # and means the day that update ships, a kill reads as itself instead of
-    # as "Defeated_frozenking".
-    #
-    # Deliberately not kind "boss", however much FrozenKing looks like one:
-    # the badge row is driven by BOSSES, and a "boss" that is not in that
-    # list is filtered out of the table *and* absent from the badges, so it
-    # would vanish entirely. Revisit both when Deep North lands.
-    "defeated_frozenking": ("The Frozen King defeated", "rare"),
-    "defeated_frozenking_p3": ("The Frozen King's last phase", "rare"),
+    # Kall Fimbulbringer, the Deep North's boss and the last of them. His
+    # fight is three prefabs, each spawning the next as it dies, and each
+    # death sets its own key: FrozenKing sets defeated_frozenking a third of
+    # the way in, FrozenKing_p2 sets nothing, and FrozenKing_p3 -- the one
+    # carrying the death message -- sets defeated_frozenking_p3. So the
+    # kill is the _p3 key, and the other is only the first phase broken.
+    # Read from the 1.0.32 asset bundles: each phase's Character, its
+    # m_defeatSetGlobalKey, and the prefab its death effects spawn.
+    "defeated_frozenking_p3": ("Kall Fimbulbringer defeated", "boss"),
+    "defeated_frozenking": ("Kall Fimbulbringer's first phase broken", "rare"),
+    # The rest of the Deep North's keys, also out of the asset bundles.
     "defeated_hive": ("Hive defeated", "rare"),
     "killed_frysling": ("First frysling killed", "first"),
 }
@@ -187,8 +186,9 @@ BOSSES = [
     ("defeated_bonemass", "Bonemass"), ("defeated_dragon", "Moder"),
     ("defeated_goblinking", "Yagluth"), ("defeated_queen", "The Queen"),
     ("defeated_fader", "Fader"),
+    ("defeated_frozenking_p3", "Kall Fimbulbringer"),
 ]
-NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII"]
+NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
 
 # Valheim stamps its own lines, in the container's timezone -- Etc/UTC unless
 # TZ is set on the game container, which none of ours do.
@@ -1672,23 +1672,27 @@ BOSS_NAMES = {
     "$enemy_goblinking": "Yagluth",
     "$enemy_seekerqueen": "The Queen",
     "$enemy_fader": "Fader",
+    # Both his tokens read "Kall Fimbulbringer" in the game's own strings.
+    "$enemy_frozenking": "Kall Fimbulbringer",
+    "$enemy_frozenking_p3": "Kall Fimbulbringer",
 }
 
-# Each boss's own mark on the map. Seven identical skulls told you an altar
+# Each boss's own mark on the map. Identical skulls told you an altar
 # was there but never which one, and which one is the whole question on a
 # map you are reading to decide where to go next.
 #
 # Keyed by the name rather than by the token, so these line up with BOSSES
-# -- the badge row, which is the other place the same seven are listed.
+# -- the badge row, which is the other place the same bosses are listed.
 # test_boss_pins holds the three lists to each other.
 BOSS_GLYPHS = {
     "Eikthyr": "\u26a1",        # the lightning stag
     "The Elder": "\u2663",      # a tree with legs
-    "Bonemass": "\u2620",       # keeps the skull all seven used to share
+    "Bonemass": "\u2620",       # keeps the skull they all used to share
     "Moder": "\u2744",          # the mountain's own
     "Yagluth": "\u2604",        # calls down meteors
     "The Queen": "\u265b",
     "Fader": "\u2668",          # ash and heat
+    "Kall Fimbulbringer": "\u26d3",  # fights in chains
 }
 
 
@@ -2441,7 +2445,11 @@ PAGE = """<!doctype html>
  .felled .spark{display:block;width:100%;height:34px;margin:.5rem 0 0}
  .felled .spark polyline{fill:none;stroke:#967a54;stroke-width:2.5;
    vector-effect:non-scaling-stroke;stroke-linejoin:round}
- .trophies{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.4rem,1fr));gap:.55rem}
+ /* Eight bosses: one row of eight, two of four, or four of two -- never
+    seven and a straggler. */
+ .trophies{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem}
+ @media (min-width:34rem){.trophies{grid-template-columns:repeat(4,1fr)}}
+ @media (min-width:64rem){.trophies{grid-template-columns:repeat(8,1fr)}}
  .trophy{padding:.9rem .6rem .8rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.25rem}
  .medal{width:3.3rem;height:3.3rem;border-radius:50%;display:grid;place-items:center;margin-bottom:.3rem;
   font:700 1.05rem var(--display);color:#2a1a08;border:2px solid var(--gold);
