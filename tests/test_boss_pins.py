@@ -48,10 +48,10 @@ def test_each_boss_is_named_on_the_map(token, name, monkeypatch):
 
 
 def test_no_two_bosses_share_a_mark():
-    """The point of the change: seven skulls told you nothing."""
+    """The point of the change: a row of skulls told you nothing."""
     glyphs = list(app.BOSS_GLYPHS.values())
     assert len(set(glyphs)) == len(glyphs)
-    assert len(glyphs) == 7
+    assert len(glyphs) == len(app.BOSSES) == 8
 
 
 def test_a_boss_the_game_adds_later_keeps_the_skull(monkeypatch):
@@ -81,7 +81,7 @@ def test_a_defeated_boss_is_struck_through(monkeypatch):
 
 
 def test_the_three_lists_of_bosses_agree():
-    """Three places name the same seven: the tokens the game's pins carry,
+    """Three places name the same bosses: the tokens the game's pins carry,
     the badge row in progression order, and the marks on the map. A boss in
     one and not the others is a silent hole, and shadowing one of them with
     another is how this test came to exist."""

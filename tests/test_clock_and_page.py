@@ -53,7 +53,8 @@ def test_the_page_names_neither_unbeaten_bosses_nor_locked_biomes(tracker):
     app.scan_saves()
     h = tracker.write_events(join(T, ALFR))
     page = app.render(h, T + 100, WORLD)
-    for name in ("Bonemass", "Moder", "Yagluth", "The Queen", "Fader"):
+    for name in ("Bonemass", "Moder", "Yagluth", "The Queen", "Fader",
+                 "Kall Fimbulbringer"):
         assert name not in page
     for biome in ("Swamp", "Mountain", "Plains", "Mistlands", "Ashlands", "Deep North"):
         assert biome not in page
@@ -140,3 +141,27 @@ def test_diagnostics_says_when_a_path_is_missing(tracker):
     d = app.diagnostics(h, T + 60)
     assert d["paths"]["saves_root"]["exists"] is False
     assert d["worlds"][0]["saves"]["exists"] is False
+
+
+def test_kall_fimbulbringer_is_beaten_by_his_last_phase_not_his_first(tracker):
+    """His fight is three prefabs, and the first sets defeated_frozenking as
+    it dies into the second. That key alone is a fight in progress: the
+    badge waits for defeated_frozenking_p3, the end of the third."""
+    before = ["defeated_eikthyr", "defeated_gdking", "defeated_bonemass",
+              "defeated_dragon", "defeated_goblinking", "defeated_queen",
+              "defeated_fader"]
+    tracker.write_save(1, before + ["defeated_frozenking"], T,
+                       world_time=50_000.0)
+    app.scan_saves()
+    h = tracker.write_events(join(T, ALFR))
+    page = app.render(h, T + 100, WORLD)
+    assert page.count('class="trophy locked"') == 1
+    assert "first phase broken" in page
+
+    tracker.write_save(2, before + ["defeated_frozenking",
+                                    "defeated_frozenking_p3"], T + 200,
+                       world_time=51_000.0)
+    app.scan_saves()
+    page = app.render(h, T + 300, WORLD)
+    assert 'class="trophy locked"' not in page
+    assert '<div class="medal">VIII</div><div class="boss">Kall Fimbulbringer</div>' in page

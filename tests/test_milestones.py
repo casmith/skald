@@ -152,16 +152,17 @@ def test_no_generated_label_is_blank_or_ragged():
 
 
 def test_the_keys_from_the_games_own_bundles_are_named():
-    """Extracted from every Character prefab's m_defeatSetGlobalKey. Deep
-    North is unfinished, so nobody can set these yet -- which is exactly why
-    they are worth naming before anyone can."""
+    """Extracted from every Character prefab's m_defeatSetGlobalKey, and
+    named before anyone on these servers had set them. The Frozen King's
+    keys are named for what the game calls him, Kall Fimbulbringer."""
     for key in ["defeated_frozenking", "defeated_frozenking_p3", "defeated_hive",
                 "killed_frysling", "defeated_serpent", "defeated_writhan",
                 "killed_surtling"]:
         label, kind = app.milestone_label(key)
         assert kind != "other", f"{key} should have a hand-written label"
         assert key.split("_")[-1][:4].lower() in label.lower().replace(" ", "") \
-            or key in ("defeated_serpent", "defeated_frozenking_p3")
+            or key in ("defeated_serpent", "defeated_frozenking",
+                       "defeated_frozenking_p3")
 
 
 def test_a_boss_kind_must_be_in_the_badge_row(tracker):
